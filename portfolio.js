@@ -19,6 +19,7 @@
   const player = document.querySelector("#case-player");
   const gallery = document.querySelector("#case-view");
   const galleryTitle = document.querySelector("#screens-title");
+  const imageGrid = document.querySelector("#case-image-grid");
   const tabs = document.querySelector("#screen-menu");
   const image = document.querySelector("#screen-image");
   const imageLink = document.querySelector("#screen-large");
@@ -92,7 +93,7 @@
     }
 
     for (const project of caseStudies) {
-      if (project.archive) continue;
+      if (project.galleryOnly) continue;
       const card = element("article", project.featured ? "project-card project-card-featured" : "project-card");
       const link = element("a", "project-link");
       link.href = "#" + project.id;
@@ -145,6 +146,24 @@
     if (focus && !tabs.hidden) menuButtons[activeScreen].focus({ preventScroll: true });
   }
 
+  function renderImageGrid(screens) {
+    imageGrid.replaceChildren(...screens.map(screen => {
+      const item = element("li");
+      const link = element("a");
+      const thumbnail = element("img");
+      link.href = "assets/cases/" + screen.image;
+      link.target = "_blank";
+      link.rel = "noopener";
+      thumbnail.src = link.href;
+      thumbnail.alt = screen.alt;
+      thumbnail.loading = "lazy";
+      thumbnail.decoding = "async";
+      link.append(thumbnail, element("span", "", screen.title));
+      item.append(link);
+      return item;
+    }));
+  }
+
   function openProject(project) {
     if (activeProject?.video) player.pause();
     activeProject = project;
@@ -160,8 +179,8 @@
     back.href = catalogUrl(returnGroup);
     back.textContent = returnGroup === "all" ? "Вернуться ко всем проектам" : "Вернуться в раздел «" + caseGroups[returnGroup] + "»";
     setText("case-context", project.context);
-    facts.hidden = !!project.archive;
-    galleryTitle.textContent = project.archive ? "Фотографии" : construction ? "Фото и иллюстрации" : "Экраны проекта";
+    facts.hidden = !!project.galleryOnly;
+    galleryTitle.textContent = project.galleryOnly ? "Фотографии" : construction ? "Фото и иллюстрации" : "Экраны проекта";
     setText("case-problem", project.problem || "");
     setText("case-solution", project.solution || "");
     setText("case-outcome", project.benefit || "");
@@ -173,16 +192,23 @@
       player.poster = "assets/cases/" + project.screens[0].image;
       player.src = "assets/cases/" + project.video;
     }
-    tabs.replaceChildren();
-    menuButtons = project.screens.map((screen, position) => {
-      const button = element("button", "", screen.title);
-      button.type = "button";
-      button.addEventListener("click", () => showScreen(position));
-      tabs.append(button);
-      return button;
-    });
-    tabs.hidden = menuButtons.length < 2;
-    showScreen(0);
+    gallery.hidden = !!project.gridGallery;
+    imageGrid.hidden = !project.gridGallery;
+    if (project.gridGallery) {
+      renderImageGrid(project.screens);
+    } else {
+      imageGrid.replaceChildren();
+      tabs.replaceChildren();
+      menuButtons = project.screens.map((screen, position) => {
+        const button = element("button", "", screen.title);
+        button.type = "button";
+        button.addEventListener("click", () => showScreen(position));
+        tabs.append(button);
+        return button;
+      });
+      tabs.hidden = menuButtons.length < 2;
+      showScreen(0);
+    }
     window.scrollTo(0, 0);
     title.focus({ preventScroll: true });
   }

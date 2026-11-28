@@ -142,7 +142,7 @@ const caseStudies = [
     ],
   },
   {
-    id: "construction-archive", group: "construction", archive: true,
+    id: "construction-archive", group: "construction", galleryOnly: true,
     title: "Фото с объектов",
     context: "Строительные площадки, сооружения и рабочие моменты из моего архива.",
     screens: [
@@ -153,6 +153,20 @@ const caseStudies = [
       { image: "construction-archive-04.webp", title: "Бетонное сооружение вблизи", source: "Строительный архив Михаила", alt: "Фронтальный вид бетонного сооружения и временных монтажных конструкций" },
       { image: "construction-archive-02.webp", title: "На обходе в зале", source: "Строительный архив Михаила", alt: "Михаил с документами на галерее промышленного зала" },
       { image: "construction-archive-05.webp", title: "Производственный зал", source: "Строительный архив Михаила", alt: "Вид сверху на длинный промышленный зал с оборудованием" },
+    ],
+  },
+  {
+    id: "construction-illustrations", group: "construction", galleryOnly: true, gridGallery: true,
+    title: "Сгенерированные иллюстрации",
+    context: "Семь иллюстраций ImageGen для строительных кейсов. Нажмите на изображение, чтобы открыть его в полном размере.",
+    screens: [
+      { image: "construction-rail-landscape.webp", title: "Водопропускная труба под насыпью", alt: "Бетонная труба под железнодорожным полотном среди берёз" },
+      { image: "construction-desk-documents.webp", title: "Чертёж и смета на рабочем столе", alt: "Листы чертежа и сметы, складная линейка и карандаш при боковом свете" },
+      { image: "construction-school-exterior.webp", title: "Фасад школы", alt: "Фасад двухэтажной кирпичной школы с тенями от берёз" },
+      { image: "construction-school-corridor.webp", title: "Школьный коридор", alt: "Солнечный свет и тени от окон в школьном коридоре" },
+      { image: "construction-preschool-interior.webp", title: "Реконструкция помещения детского сада", alt: "Комната с защитой пола и частично восстановленной штукатуркой" },
+      { image: "construction-preschool-survey.webp", title: "Замер напольного покрытия", alt: "Рулетка у дверного порога и приподнятый край старого покрытия" },
+      { image: "construction-roof-metalwork.webp", title: "Примыкание кровли к фасаду", alt: "Крупный план фальцевой кровли и металлической облицовки фасада" },
     ],
   },
   {
