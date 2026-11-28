@@ -7,6 +7,7 @@
   const detail = document.querySelector("#case-detail");
   const back = document.querySelector("#case-back");
   const title = document.querySelector("#case-title");
+  const impact = document.querySelector("#case-impact");
   const videoSection = document.querySelector("#case-video");
   const player = document.querySelector("#case-player");
   const gallery = document.querySelector("#case-view");
@@ -120,6 +121,8 @@
     setText("case-problem", project.problem);
     setText("case-solution", project.solution);
     setText("case-outcome", project.benefit);
+    impact.hidden = !project.impact;
+    setText("impact-text", project.impact || "");
     videoSection.hidden = !project.video;
     if (project.video) {
       player.poster = "assets/cases/" + project.screens[0].image;
