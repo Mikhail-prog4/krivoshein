@@ -1,5 +1,10 @@
 (() => {
   const intro = document.querySelector("#case-intro");
+  const introTitle = intro.querySelector("h1");
+  const introText = intro.querySelector("p");
+  const navPortfolio = document.querySelector("#nav-portfolio");
+  const navConstruction = document.querySelector("#nav-construction");
+  const constructionOverview = document.querySelector("#construction-overview");
   const catalog = document.querySelector("#case-catalog");
   const index = document.querySelector("#case-index");
   const filters = document.querySelector("#case-filters");
@@ -8,6 +13,7 @@
   const back = document.querySelector("#case-back");
   const title = document.querySelector("#case-title");
   const impact = document.querySelector("#case-impact");
+  const constructionProjects = document.querySelector("#construction-projects");
   const videoSection = document.querySelector("#case-video");
   const player = document.querySelector("#case-player");
   const gallery = document.querySelector("#case-view");
@@ -16,8 +22,10 @@
   const imageLink = document.querySelector("#screen-large");
   const status = document.querySelector("#screen-status");
   const defaultTitle = document.title;
+  const defaultIntro = { title: introTitle.textContent, text: introText.textContent };
   const projects = new Map(caseStudies.map(project => [project.id, project]));
   const cards = new Map();
+  let activeGroup = "all";
   let activeProject;
   let activeScreen = 0;
   let menuButtons = [];
@@ -35,7 +43,17 @@
     document.getElementById(id).textContent = value;
   }
 
+  function catalogUrl(group) {
+    return location.pathname + location.search + (group === "all" ? "" : "#" + group);
+  }
+
+  function markNavigation(construction) {
+    (construction ? navPortfolio : navConstruction).removeAttribute("aria-current");
+    (construction ? navConstruction : navPortfolio).setAttribute("aria-current", "page");
+  }
+
   function filterProjects(group) {
+    activeGroup = group;
     let matches = 0;
     for (const project of caseStudies) {
       const card = cards.get(project.id);
@@ -46,6 +64,14 @@
       button.setAttribute("aria-pressed", String(button.dataset.group === group));
     }
     count.textContent = "Показано проектов: " + matches;
+    const construction = group === "construction";
+    constructionOverview.hidden = !construction;
+    introTitle.textContent = construction ? caseGroups.construction : defaultIntro.title;
+    introText.textContent = construction
+      ? "Мой опыт проверки работ, смет и документов на разных объектах. В каждом кейсе видно, за что я отвечал и чем закончилась работа."
+      : defaultIntro.text;
+    document.title = construction ? caseGroups.construction + " — Михаил Кривошеин" : defaultTitle;
+    markNavigation(construction);
   }
 
   function renderCatalog() {
@@ -53,7 +79,12 @@
       const button = element("button", "", label);
       button.type = "button";
       button.dataset.group = key;
-      button.addEventListener("click", () => filterProjects(key));
+      button.addEventListener("click", () => {
+        const url = catalogUrl(key);
+        if (location.pathname + location.search + location.hash === url) return;
+        history.pushState(null, "", url);
+        renderRoute();
+      });
       filters.append(button);
     }
 
@@ -115,14 +146,21 @@
     intro.hidden = true;
     catalog.hidden = true;
     detail.hidden = false;
+    const construction = project.group === "construction" || project.id === "construction-audit";
+    markNavigation(construction);
     document.title = project.title + " — Михаил Кривошеин";
     title.textContent = project.title;
+    const directConstruction = !history.state?.portfolioCase && construction;
+    const returnGroup = directConstruction ? "construction" : activeGroup;
+    back.href = catalogUrl(returnGroup);
+    back.textContent = returnGroup === "all" ? "Вернуться ко всем проектам" : "Вернуться в раздел «" + caseGroups[returnGroup] + "»";
     setText("case-context", project.context);
     setText("case-problem", project.problem);
     setText("case-solution", project.solution);
     setText("case-outcome", project.benefit);
     impact.hidden = !project.impact;
     setText("impact-text", project.impact || "");
+    constructionProjects.hidden = project.id !== "construction-audit";
     videoSection.hidden = !project.video;
     if (project.video) {
       player.poster = "assets/cases/" + project.screens[0].image;
@@ -143,17 +181,20 @@
   }
 
   function renderRoute() {
-    const project = projects.get(location.hash.slice(1));
-    if (project && project !== activeProject) {
-      openProject(project);
-    } else if (!project && activeProject) {
+    const route = location.hash.slice(1);
+    const project = projects.get(route);
+    if (project) {
+      if (project !== activeProject) openProject(project);
+      return;
+    }
+    filterProjects(Object.hasOwn(caseGroups, route) ? route : "all");
+    if (activeProject) {
       const previous = activeProject;
       if (previous.video) player.pause();
       activeProject = null;
       intro.hidden = false;
       catalog.hidden = false;
       detail.hidden = true;
-      document.title = defaultTitle;
       let link = trigger || cards.get(previous.id)?.querySelector("a");
       if (link?.closest("[hidden]")) link = null;
       (link || filters.querySelector("button"))?.focus();
@@ -167,7 +208,7 @@
     if (history.state?.portfolioCase === activeProject.id) {
       history.back();
     } else {
-      history.replaceState(null, "", location.pathname + location.search);
+      history.replaceState(null, "", back.href);
       renderRoute();
     }
   });

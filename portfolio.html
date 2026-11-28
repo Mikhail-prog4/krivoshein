@@ -14,10 +14,10 @@
   <meta property="og:image:alt" content="Михаил Кривошеин за рабочим столом">
   <title>Проекты — Михаил Кривошеин</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="site.css?v=cases-8">
+  <link rel="stylesheet" href="site.css?v=cases-9">
   <script src="site.js" defer></script>
-  <script src="case-studies.js?v=cases-8" defer></script>
-  <script src="portfolio.js?v=cases-8" defer></script>
+  <script src="case-studies.js?v=cases-9" defer></script>
+  <script src="portfolio.js?v=cases-9" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -26,12 +26,14 @@
       <a class="identity" href="index.html">Михаил Кривошеин</a>
       <nav aria-label="Главная навигация">
         <a href="index.html#services">Чем помогу</a>
-        <a href="portfolio.html" aria-current="page">Работы</a>
+        <a href="portfolio.html" id="nav-portfolio" aria-current="page">Работы</a>
+        <a href="portfolio.html#construction" id="nav-construction">Аудит строительства</a>
       </nav>
     </header>
     <div class="portfolio-hero shell" id="case-intro">
       <h1>Примеры работ</h1>
       <p>Что было трудно сделать, какое решение я собрал и что видно на экранах самого проекта.</p>
+      <a class="text-link" href="#construction-audit" id="construction-overview" hidden>Как проходит аудит <span class="arrow" aria-hidden="true"></span></a>
     </div>
   </div>
   <main class="section shell portfolio-main" id="main">
@@ -56,6 +58,7 @@
         <h2 id="impact-title">Пример расчёта</h2>
         <p id="impact-text"></p>
       </section>
+      <a id="construction-projects" class="text-link story-related" href="#construction" hidden>Посмотреть строительные объекты</a>
       <section class="case-video" id="case-video" aria-labelledby="video-title" hidden>
         <h2 id="video-title">Готовый ролик</h2>
         <video id="case-player" controls playsinline preload="none" aria-labelledby="video-title">
