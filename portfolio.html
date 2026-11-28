@@ -14,10 +14,10 @@
   <meta property="og:image:alt" content="Михаил Кривошеин за рабочим столом">
   <title>Проекты — Михаил Кривошеин</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="site.css?v=cases-2">
   <script src="site.js" defer></script>
-  <script src="case-studies.js" defer></script>
-  <script src="portfolio.js" defer></script>
+  <script src="case-studies.js?v=cases-2" defer></script>
+  <script src="portfolio.js?v=cases-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -29,38 +29,45 @@
         <a href="portfolio.html" aria-current="page">Работы</a>
       </nav>
     </header>
-    <div class="portfolio-hero shell">
+    <div class="portfolio-hero shell" id="case-intro">
       <h1>Примеры работ</h1>
-      <p>Выберите знакомую задачу. В каждом проекте можно по шагам посмотреть, что приходилось делать вручную и как работает решение.</p>
+      <p>Что было трудно сделать, какое решение я собрал и что видно на экранах самого проекта.</p>
     </div>
   </div>
   <main class="section shell portfolio-main" id="main">
-    <nav class="filter-bar" aria-label="Разделы портфолио" hidden id="case-filters"></nav>
-    <p class="visually-hidden" role="status" id="case-count"></p>
-    <div class="case-index" id="case-index"></div>
-    <noscript><p>Для просмотра карточек проектов нужен JavaScript. <a href="index.html#services">Чем я могу помочь</a></p></noscript>
-  </main>
-  <dialog id="case-dialog" aria-labelledby="case-title">
-    <div class="dialog-controls"><button class="dialog-close" type="button" aria-label="Закрыть проект" autofocus></button></div>
-    <div class="dialog-inner">
-      <header class="dialog-header">
-        <p class="case-kind" id="case-kind"></p>
-        <h2 id="case-title"></h2>
-        <p id="case-summary"></p>
+    <section id="case-catalog" aria-label="Каталог проектов">
+      <nav class="filter-bar" aria-label="Разделы портфолио" hidden id="case-filters"></nav>
+      <p class="visually-hidden" role="status" id="case-count"></p>
+      <div class="case-index" id="case-index"></div>
+      <noscript><p>Для просмотра карточек проектов нужен JavaScript. <a href="index.html#services">Чем я могу помочь</a></p></noscript>
+    </section>
+    <article id="case-detail" hidden>
+      <a id="case-back" class="text-link" href="portfolio.html">Вернуться ко всем проектам</a>
+      <header class="story-heading">
+        <h1 id="case-title" tabindex="-1"></h1>
+        <p id="case-context"></p>
       </header>
-      <div class="case-view" id="case-view" aria-label="Иллюстрации к проекту" aria-roledescription="галерея" tabindex="0">
-        <div class="case-stage" id="case-stage"></div>
-        <div class="case-controls">
-          <button id="prev-stage" type="button">Назад</button>
-          <span id="stage-count" aria-live="polite" aria-atomic="true"></span>
-          <button id="next-stage" type="button">Дальше</button>
-        </div>
-      </div>
-      <p class="case-outcome"><strong>Что это даёт</strong> <span id="case-outcome"></span></p>
-      <p class="case-role"><strong>Моя работа</strong> <span id="case-role"></span></p>
-      <a class="button button-primary" href="https://t.me/KMM_michael" target="_blank" rel="noopener noreferrer">Обсудить похожую задачу</a>
-    </div>
-  </dialog>
+      <dl class="story-facts">
+        <div><dt>Задача</dt><dd id="case-problem"></dd></div>
+        <div><dt>Что я сделал</dt><dd id="case-solution"></dd></div>
+        <div><dt>Что это даёт</dt><dd id="case-outcome"></dd></div>
+      </dl>
+      <section class="case-view" id="case-view" aria-labelledby="screens-title" tabindex="0">
+        <h2 id="screens-title">Экраны проекта</h2>
+        <nav class="screen-menu" id="screen-menu" aria-label="Выбор экрана"></nav>
+        <figure class="story-screen">
+          <a class="story-image-link" id="screen-large" target="_blank" rel="noopener" aria-label="Открыть снимок крупнее в новой вкладке"><img id="screen-image" alt=""></a>
+          <figcaption>
+            <strong id="screen-title"></strong>
+            <p id="screen-text"></p>
+            <small id="screen-source"></small>
+          </figcaption>
+        </figure>
+        <p class="visually-hidden" id="screen-status" aria-live="polite"></p>
+      </section>
+      <a class="button button-primary story-cta" href="https://t.me/KMM_michael" target="_blank" rel="noopener noreferrer">Обсудить похожую задачу</a>
+    </article>
+  </main>
   <footer class="contact">
     <div class="shell">
       <div class="contact-main">
