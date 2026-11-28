@@ -58,7 +58,7 @@
       const card = element("article", "project-card");
       const link = element("a", "project-link");
       link.href = "#" + project.id;
-      const media = element("div", "project-cover");
+      const media = element("div", project.coverFit === "contain" ? "project-cover project-cover-contained" : "project-cover");
       const cover = element("img");
       cover.src = "assets/cases/" + project.screens[0].image;
       cover.alt = "";
