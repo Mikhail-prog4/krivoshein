@@ -12,11 +12,13 @@
   const detail = document.querySelector("#case-detail");
   const back = document.querySelector("#case-back");
   const title = document.querySelector("#case-title");
+  const facts = document.querySelector("#case-facts");
   const impact = document.querySelector("#case-impact");
   const constructionProjects = document.querySelector("#construction-projects");
   const videoSection = document.querySelector("#case-video");
   const player = document.querySelector("#case-player");
   const gallery = document.querySelector("#case-view");
+  const galleryTitle = document.querySelector("#screens-title");
   const tabs = document.querySelector("#screen-menu");
   const image = document.querySelector("#screen-image");
   const imageLink = document.querySelector("#screen-large");
@@ -57,6 +59,7 @@
     let matches = 0;
     for (const project of caseStudies) {
       const card = cards.get(project.id);
+      if (!card) continue;
       card.hidden = group !== "all" && group !== project.group;
       if (!card.hidden) matches++;
     }
@@ -89,6 +92,7 @@
     }
 
     for (const project of caseStudies) {
+      if (project.archive) continue;
       const card = element("article", project.featured ? "project-card project-card-featured" : "project-card");
       const link = element("a", "project-link");
       link.href = "#" + project.id;
@@ -131,7 +135,8 @@
     image.alt = screen.alt;
     imageLink.href = url;
     setText("screen-title", screen.title);
-    setText("screen-text", screen.text);
+    setText("screen-text", screen.text || "");
+    document.querySelector("#screen-text").hidden = !screen.text;
     setText("screen-source", screen.source);
     status.textContent = "Экран " + (activeScreen + 1) + " из " + screens.length + ". " + screen.title;
     for (const [position, button] of menuButtons.entries()) {
@@ -155,9 +160,11 @@
     back.href = catalogUrl(returnGroup);
     back.textContent = returnGroup === "all" ? "Вернуться ко всем проектам" : "Вернуться в раздел «" + caseGroups[returnGroup] + "»";
     setText("case-context", project.context);
-    setText("case-problem", project.problem);
-    setText("case-solution", project.solution);
-    setText("case-outcome", project.benefit);
+    facts.hidden = !!project.archive;
+    galleryTitle.textContent = project.archive ? "Фотографии" : construction ? "Фото и иллюстрации" : "Экраны проекта";
+    setText("case-problem", project.problem || "");
+    setText("case-solution", project.solution || "");
+    setText("case-outcome", project.benefit || "");
     impact.hidden = !project.impact;
     setText("impact-text", project.impact || "");
     constructionProjects.hidden = project.id !== "construction-audit";

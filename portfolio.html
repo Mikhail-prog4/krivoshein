@@ -14,10 +14,10 @@
   <meta property="og:image:alt" content="Михаил Кривошеин за рабочим столом">
   <title>Проекты — Михаил Кривошеин</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="site.css?v=cases-9">
+  <link rel="stylesheet" href="site.css?v=cases-10">
   <script src="site.js" defer></script>
-  <script src="case-studies.js?v=cases-9" defer></script>
-  <script src="portfolio.js?v=cases-9" defer></script>
+  <script src="case-studies.js?v=cases-10" defer></script>
+  <script src="portfolio.js?v=cases-10" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -33,7 +33,10 @@
     <div class="portfolio-hero shell" id="case-intro">
       <h1>Примеры работ</h1>
       <p>Что было трудно сделать, какое решение я собрал и что видно на экранах самого проекта.</p>
-      <a class="text-link" href="#construction-audit" id="construction-overview" hidden>Как проходит аудит <span class="arrow" aria-hidden="true"></span></a>
+      <nav class="construction-links" id="construction-overview" aria-label="Материалы об аудите строительства" hidden>
+        <a class="text-link" href="#construction-audit">Как проходит аудит <span class="arrow" aria-hidden="true"></span></a>
+        <a class="text-link" href="#construction-archive">Фото с объектов <span class="arrow" aria-hidden="true"></span></a>
+      </nav>
     </div>
   </div>
   <main class="section shell portfolio-main" id="main">
@@ -49,7 +52,7 @@
         <h1 id="case-title" tabindex="-1"></h1>
         <p id="case-context"></p>
       </header>
-      <dl class="story-facts">
+      <dl class="story-facts" id="case-facts">
         <div><dt>Задача</dt><dd id="case-problem"></dd></div>
         <div><dt>Что я сделал</dt><dd id="case-solution"></dd></div>
         <div><dt>Что это даёт</dt><dd id="case-outcome"></dd></div>
@@ -58,7 +61,10 @@
         <h2 id="impact-title">Пример расчёта</h2>
         <p id="impact-text"></p>
       </section>
-      <a id="construction-projects" class="text-link story-related" href="#construction" hidden>Посмотреть строительные объекты</a>
+      <nav class="construction-links story-related" id="construction-projects" aria-label="Другие материалы об аудите строительства" hidden>
+        <a class="text-link" href="#construction">Посмотреть строительные объекты</a>
+        <a class="text-link" href="#construction-archive">Фото с объектов</a>
+      </nav>
       <section class="case-video" id="case-video" aria-labelledby="video-title" hidden>
         <h2 id="video-title">Готовый ролик</h2>
         <video id="case-player" controls playsinline preload="none" aria-labelledby="video-title">
