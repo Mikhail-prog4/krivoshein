@@ -7,6 +7,8 @@
   const detail = document.querySelector("#case-detail");
   const back = document.querySelector("#case-back");
   const title = document.querySelector("#case-title");
+  const videoSection = document.querySelector("#case-video");
+  const player = document.querySelector("#case-player");
   const gallery = document.querySelector("#case-view");
   const tabs = document.querySelector("#screen-menu");
   const image = document.querySelector("#screen-image");
@@ -55,12 +57,12 @@
     }
 
     for (const project of caseStudies) {
-      const card = element("article", "project-card");
+      const card = element("article", project.featured ? "project-card project-card-featured" : "project-card");
       const link = element("a", "project-link");
       link.href = "#" + project.id;
       const media = element("div", project.coverFit === "contain" ? "project-cover project-cover-contained" : "project-cover");
       const cover = element("img");
-      cover.src = "assets/cases/" + project.screens[0].image;
+      cover.src = "assets/cases/" + (project.cover || project.screens[0].image);
       cover.alt = "";
       cover.loading = "lazy";
       cover.decoding = "async";
@@ -107,6 +109,7 @@
   }
 
   function openProject(project) {
+    if (activeProject?.video) player.pause();
     activeProject = project;
     intro.hidden = true;
     catalog.hidden = true;
@@ -117,6 +120,11 @@
     setText("case-problem", project.problem);
     setText("case-solution", project.solution);
     setText("case-outcome", project.benefit);
+    videoSection.hidden = !project.video;
+    if (project.video) {
+      player.poster = "assets/cases/" + project.screens[0].image;
+      player.src = "assets/cases/" + project.video;
+    }
     tabs.replaceChildren();
     menuButtons = project.screens.map((screen, position) => {
       const button = element("button", "", screen.title);
@@ -137,6 +145,7 @@
       openProject(project);
     } else if (!project && activeProject) {
       const previous = activeProject;
+      if (previous.video) player.pause();
       activeProject = null;
       intro.hidden = false;
       catalog.hidden = false;
