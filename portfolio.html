@@ -14,10 +14,10 @@
   <meta property="og:image:alt" content="Михаил Кривошеин за рабочим столом">
   <title>Проекты — Михаил Кривошеин</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="site.css?v=cases-11">
+  <link rel="stylesheet" href="site.css?v=cases-15">
   <script src="site.js" defer></script>
-  <script src="case-studies.js?v=cases-14" defer></script>
-  <script src="portfolio.js?v=cases-13" defer></script>
+  <script src="case-studies.js?v=cases-15" defer></script>
+  <script src="portfolio.js?v=cases-15" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -87,6 +87,20 @@
         <p class="visually-hidden" id="screen-status" aria-live="polite"></p>
       </section>
       <ul class="case-image-grid" id="case-image-grid" aria-label="Галерея изображений" hidden></ul>
+      <dialog class="photo-viewer" id="photo-viewer" aria-label="Просмотр фотографий">
+        <div class="photo-viewer-header">
+          <span id="photo-viewer-position" role="status"></span>
+          <button id="photo-viewer-close" type="button" autofocus>Закрыть</button>
+        </div>
+        <div class="photo-viewer-stage">
+          <button id="photo-viewer-previous" type="button" aria-label="Предыдущее фото"><span aria-hidden="true">←</span></button>
+          <figure>
+            <img id="photo-viewer-image" alt="" draggable="false">
+            <figcaption id="photo-viewer-caption"></figcaption>
+          </figure>
+          <button id="photo-viewer-next" type="button" aria-label="Следующее фото"><span aria-hidden="true">→</span></button>
+        </div>
+      </dialog>
       <a class="button button-primary story-cta" href="https://t.me/KMM_michael" target="_blank" rel="noopener noreferrer">Обсудить похожую задачу</a>
     </article>
   </main>

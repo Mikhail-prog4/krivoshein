@@ -20,6 +20,8 @@
   const gallery = document.querySelector("#case-view");
   const galleryTitle = document.querySelector("#screens-title");
   const imageGrid = document.querySelector("#case-image-grid");
+  const photoViewer = document.querySelector("#photo-viewer");
+  const viewerImage = document.querySelector("#photo-viewer-image");
   const tabs = document.querySelector("#screen-menu");
   const image = document.querySelector("#screen-image");
   const imageLink = document.querySelector("#screen-large");
@@ -33,7 +35,8 @@
   let activeScreen = 0;
   let menuButtons = [];
   let trigger;
-  let touchStart;
+  let viewerTrigger;
+  let viewerPosition = 0;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -146,14 +149,34 @@
     if (focus && !tabs.hidden) menuButtons[activeScreen].focus({ preventScroll: true });
   }
 
-  function renderImageGrid(screens) {
-    imageGrid.replaceChildren(...screens.map(screen => {
+  function showPhoto(position) {
+    const screens = activeProject.screens;
+    viewerPosition = (position + screens.length) % screens.length;
+    const screen = screens[viewerPosition];
+    viewerImage.src = "assets/cases/" + screen.image;
+    viewerImage.alt = screen.alt;
+    setText("photo-viewer-position", "Фото " + (viewerPosition + 1) + " из " + screens.length);
+    setText("photo-viewer-caption", screen.title);
+  }
+
+  function renderImageGrid(project) {
+    imageGrid.replaceChildren(...project.screens.map((screen, position) => {
       const item = element("li");
       const link = element("a");
       const thumbnail = element("img");
       link.href = "assets/cases/" + screen.image;
       link.target = "_blank";
       link.rel = "noopener";
+      if (project.photoViewer && typeof photoViewer.showModal === "function") {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", event => {
+          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          event.preventDefault();
+          viewerTrigger = link;
+          showPhoto(position);
+          photoViewer.showModal();
+        });
+      }
       thumbnail.src = link.href;
       thumbnail.alt = screen.alt;
       thumbnail.loading = "lazy";
@@ -165,6 +188,7 @@
   }
 
   function openProject(project) {
+    if (photoViewer.open) photoViewer.close();
     if (activeProject?.video) player.pause();
     activeProject = project;
     intro.hidden = true;
@@ -196,7 +220,7 @@
     gallery.hidden = !!project.gridGallery;
     imageGrid.hidden = !project.gridGallery;
     if (project.gridGallery) {
-      renderImageGrid(project.screens);
+      renderImageGrid(project);
     } else {
       imageGrid.replaceChildren();
       tabs.replaceChildren();
@@ -223,6 +247,7 @@
     }
     filterProjects(Object.hasOwn(caseGroups, route) ? route : "all");
     if (activeProject) {
+      if (photoViewer.open) photoViewer.close();
       const previous = activeProject;
       if (previous.video) player.pause();
       activeProject = null;
@@ -253,22 +278,41 @@
     event.preventDefault();
     showScreen(activeScreen + (event.key === "ArrowRight" ? 1 : -1), !!event.target.closest("#screen-menu"));
   });
-  image.addEventListener("touchstart", event => {
-    const point = event.touches[0];
-    touchStart = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
-  }, { passive: true });
-  image.addEventListener("touchcancel", () => { touchStart = null; });
-  image.addEventListener("touchend", event => {
-    if (!touchStart || !activeProject || activeProject.screens.length < 2) {
-      touchStart = null;
-      return;
-    }
-    const point = event.changedTouches[0];
-    const x = point.clientX - touchStart.x;
-    const y = point.clientY - touchStart.y;
-    if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) showScreen(activeScreen + (x < 0 ? 1 : -1));
-    touchStart = null;
-  }, { passive: true });
+  function onHorizontalSwipe(target, move) {
+    let start;
+    target.addEventListener("touchstart", event => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    target.addEventListener("touchcancel", () => { start = null; });
+    target.addEventListener("touchend", event => {
+      if (!start) return;
+      const point = event.changedTouches[0];
+      const x = point.clientX - start.clientX;
+      const y = point.clientY - start.clientY;
+      start = null;
+      if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) move(x < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  onHorizontalSwipe(image, direction => {
+    if (activeProject?.screens.length > 1) showScreen(activeScreen + direction);
+  });
+  onHorizontalSwipe(viewerImage, direction => {
+    if (photoViewer.open) showPhoto(viewerPosition + direction);
+  });
+  document.querySelector("#photo-viewer-close").addEventListener("click", () => photoViewer.close());
+  document.querySelector("#photo-viewer-previous").addEventListener("click", () => showPhoto(viewerPosition - 1));
+  document.querySelector("#photo-viewer-next").addEventListener("click", () => showPhoto(viewerPosition + 1));
+  photoViewer.addEventListener("keydown", event => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    showPhoto(viewerPosition + (event.key === "ArrowRight" ? 1 : -1));
+  });
+  photoViewer.addEventListener("close", () => {
+    const link = viewerTrigger;
+    viewerTrigger = null;
+    if (link?.isConnected && !detail.hidden) link.focus({ preventScroll: true });
+  });
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("popstate", renderRoute);
 
