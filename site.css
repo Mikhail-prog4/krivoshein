@@ -212,6 +212,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .case-image-grid a { display: block; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); text-decoration: none; }
 .case-image-grid a:focus-visible { outline-offset: -3px; }
 .case-image-grid a:hover span { text-decoration: underline; }
+.story-image-link[aria-haspopup="dialog"], .case-image-grid a[aria-haspopup="dialog"] { cursor: zoom-in; }
 .case-image-grid img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; background: var(--wash); }
 .case-image-grid span { display: block; padding: .65rem .85rem; font-weight: 650; }
 .photo-viewer {

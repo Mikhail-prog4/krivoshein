@@ -155,8 +155,21 @@
     const screen = screens[viewerPosition];
     viewerImage.src = "assets/cases/" + screen.image;
     viewerImage.alt = screen.alt;
-    setText("photo-viewer-position", "Фото " + (viewerPosition + 1) + " из " + screens.length);
+    const label = activeProject.gridGallery ? "Фото" : "Изображение";
+    setText("photo-viewer-position", label + " " + (viewerPosition + 1) + " из " + screens.length);
     setText("photo-viewer-caption", screen.title);
+  }
+
+  function bindImageViewer(link, getPosition) {
+    if (typeof photoViewer.showModal !== "function") return;
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      viewerTrigger = link;
+      showPhoto(getPosition());
+      photoViewer.showModal();
+    });
   }
 
   function renderImageGrid(project) {
@@ -165,18 +178,7 @@
       const link = element("a");
       const thumbnail = element("img");
       link.href = "assets/cases/" + screen.image;
-      link.target = "_blank";
-      link.rel = "noopener";
-      if (project.photoViewer && typeof photoViewer.showModal === "function") {
-        link.setAttribute("aria-haspopup", "dialog");
-        link.addEventListener("click", event => {
-          if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-          event.preventDefault();
-          viewerTrigger = link;
-          showPhoto(position);
-          photoViewer.showModal();
-        });
-      }
+      bindImageViewer(link, () => position);
       thumbnail.src = link.href;
       thumbnail.alt = screen.alt;
       thumbnail.loading = "lazy";
@@ -188,6 +190,7 @@
   }
 
   function openProject(project) {
+    viewerTrigger = null;
     if (photoViewer.open) photoViewer.close();
     if (activeProject?.video) player.pause();
     activeProject = project;
@@ -247,6 +250,7 @@
     }
     filterProjects(Object.hasOwn(caseGroups, route) ? route : "all");
     if (activeProject) {
+      viewerTrigger = null;
       if (photoViewer.open) photoViewer.close();
       const previous = activeProject;
       if (previous.video) player.pause();
@@ -294,6 +298,7 @@
     }, { passive: true });
   }
 
+  bindImageViewer(imageLink, () => activeScreen);
   onHorizontalSwipe(image, direction => {
     if (activeProject?.screens.length > 1) showScreen(activeScreen + direction);
   });
@@ -311,7 +316,7 @@
   photoViewer.addEventListener("close", () => {
     const link = viewerTrigger;
     viewerTrigger = null;
-    if (link?.isConnected && !detail.hidden) link.focus({ preventScroll: true });
+    if (link?.isConnected && !link.closest("[hidden]")) link.focus({ preventScroll: true });
   });
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("popstate", renderRoute);
