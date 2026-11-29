@@ -183,6 +183,7 @@
     galleryTitle.textContent = project.galleryOnly ? "Фотографии" : construction ? "Фото и иллюстрации" : "Экраны проекта";
     setText("case-problem", project.problem || "");
     setText("case-solution", project.solution || "");
+    setText("case-outcome-label", project.outcomeLabel || "Что это даёт");
     setText("case-outcome", project.benefit || "");
     impact.hidden = !project.impact;
     setText("impact-text", project.impact || "");
