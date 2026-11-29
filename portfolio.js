@@ -1,42 +1,33 @@
 (() => {
-  const intro = document.querySelector("#case-intro");
-  const introTitle = intro.querySelector("h1");
-  const introText = intro.querySelector("p");
+  const home = document.querySelector("#catalog-home");
+  const catalog = document.querySelector("#case-catalog");
+  const detail = document.querySelector("#case-detail");
+  const index = document.querySelector("#case-index");
+  const categoryTitle = document.querySelector("#category-title");
+  const caseTitle = document.querySelector("#case-title");
   const navPortfolio = document.querySelector("#nav-portfolio");
   const navConstruction = document.querySelector("#nav-construction");
   const constructionOverview = document.querySelector("#construction-overview");
-  const catalog = document.querySelector("#case-catalog");
-  const index = document.querySelector("#case-index");
-  const filters = document.querySelector("#case-filters");
-  const count = document.querySelector("#case-count");
-  const detail = document.querySelector("#case-detail");
-  const back = document.querySelector("#case-back");
-  const title = document.querySelector("#case-title");
   const facts = document.querySelector("#case-facts");
   const impact = document.querySelector("#case-impact");
-  const constructionProjects = document.querySelector("#construction-projects");
   const videoSection = document.querySelector("#case-video");
   const player = document.querySelector("#case-player");
   const gallery = document.querySelector("#case-view");
-  const galleryTitle = document.querySelector("#screens-title");
   const imageGrid = document.querySelector("#case-image-grid");
-  const photoViewer = document.querySelector("#photo-viewer");
-  const viewerImage = document.querySelector("#photo-viewer-image");
-  const tabs = document.querySelector("#screen-menu");
   const image = document.querySelector("#screen-image");
   const imageLink = document.querySelector("#screen-large");
-  const status = document.querySelector("#screen-status");
-  const defaultTitle = document.title;
-  const defaultIntro = { title: introTitle.textContent, text: introText.textContent };
-  const projects = new Map(caseStudies.map(project => [project.id, project]));
+  const photoViewer = document.querySelector("#photo-viewer");
+  const viewerImage = document.querySelector("#photo-viewer-image");
+  const closeButton = document.querySelector("#photo-viewer-close");
+  const cases = new Map(caseStudies.map(project => [project.id, project]));
   const cards = new Map();
-  let activeGroup = "all";
+  let renderedRoute;
   let activeProject;
   let activeScreen = 0;
-  let menuButtons = [];
-  let trigger;
-  let viewerTrigger;
   let viewerPosition = 0;
+  let viewerTrigger;
+
+  history.scrollRestoration = "manual";
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -49,58 +40,25 @@
     document.getElementById(id).textContent = value;
   }
 
+  function routeAt(url) {
+    const hash = new URL(url, location.href).hash.slice(1);
+    return cases.has(hash) || Object.hasOwn(caseGroups, hash) ? hash : "";
+  }
+
   function catalogUrl(group) {
-    return location.pathname + location.search + (group === "all" ? "" : "#" + group);
-  }
-
-  function markNavigation(construction) {
-    (construction ? navPortfolio : navConstruction).removeAttribute("aria-current");
-    (construction ? navConstruction : navPortfolio).setAttribute("aria-current", "page");
-  }
-
-  function filterProjects(group) {
-    activeGroup = group;
-    let matches = 0;
-    for (const project of caseStudies) {
-      const card = cards.get(project.id);
-      if (!card) continue;
-      card.hidden = group !== "all" && group !== project.group;
-      if (!card.hidden) matches++;
-    }
-    for (const button of filters.querySelectorAll("button")) {
-      button.setAttribute("aria-pressed", String(button.dataset.group === group));
-    }
-    count.textContent = "Показано проектов: " + matches;
-    const construction = group === "construction";
-    constructionOverview.hidden = !construction;
-    introTitle.textContent = construction ? caseGroups.construction : defaultIntro.title;
-    introText.textContent = construction
-      ? "Мой опыт проверки работ, смет и документов на разных объектах. В каждом кейсе видно, за что я отвечал и чем закончилась работа."
-      : defaultIntro.text;
-    document.title = construction ? caseGroups.construction + " — Михаил Кривошеин" : defaultTitle;
-    markNavigation(construction);
+    return location.pathname + location.search + (group ? "#" + group : "");
   }
 
   function renderCatalog() {
-    for (const [key, label] of Object.entries({ all: "Все работы", ...caseGroups })) {
-      const button = element("button", "", label);
-      button.type = "button";
-      button.dataset.group = key;
-      button.addEventListener("click", () => {
-        const url = catalogUrl(key);
-        if (location.pathname + location.search + location.hash === url) return;
-        history.pushState(null, "", url);
-        renderRoute();
-      });
-      filters.append(button);
-    }
-
     for (const project of caseStudies) {
       if (project.galleryOnly) continue;
-      const card = element("article", project.featured ? "project-card project-card-featured" : "project-card");
+      const card = element("article", "project-card");
       const link = element("a", "project-link");
+      link.id = "project-link-" + project.id;
       link.href = "#" + project.id;
-      const media = element("div", project.coverFit === "contain" ? "project-cover project-cover-contained" : "project-cover");
+      link.setAttribute("data-route", "");
+
+      const media = element("div", "project-cover");
       const cover = element("img");
       cover.src = "assets/cases/" + (project.cover || project.screens[0].image);
       cover.alt = "";
@@ -110,64 +68,84 @@
 
       const copy = element("div", "project-copy");
       const heading = element("h2", "project-name", project.title);
-      heading.id = "project-link-" + project.id;
+      heading.id = "project-name-" + project.id;
       link.setAttribute("aria-labelledby", heading.id);
       copy.append(heading, element("p", "", project.benefit));
-      link.append(media, copy);
-      link.addEventListener("click", event => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-        event.preventDefault();
-        trigger = link;
-        history.pushState({ portfolioCase: project.id }, "", link.getAttribute("href"));
-        renderRoute();
-      });
+      const action = element("span", "entry-action", "Смотреть кейс");
+      const arrow = element("span", "arrow");
+      arrow.setAttribute("aria-hidden", "true");
+      action.append(arrow);
+      link.append(media, copy, action);
       card.append(link);
       cards.set(project.id, card);
       index.append(card);
     }
-
-    filters.hidden = false;
-    filterProjects("all");
   }
 
-  function showScreen(index, focus = false) {
-    const screens = activeProject.screens;
-    activeScreen = (index + screens.length) % screens.length;
-    const screen = screens[activeScreen];
+  function showCategory(group) {
+    categoryTitle.textContent = caseGroups[group];
+    for (const [id, card] of cards) card.hidden = cases.get(id).group !== group;
+    constructionOverview.hidden = group !== "construction";
+  }
+
+  function circularPosition(position) {
+    const length = activeProject.screens.length;
+    return (position + length) % length;
+  }
+
+  function showScreen(position) {
+    activeScreen = circularPosition(position);
+    const screen = activeProject.screens[activeScreen];
     const url = "assets/cases/" + screen.image;
     image.src = url;
     image.alt = screen.alt;
     imageLink.href = url;
+    imageLink.setAttribute("aria-label", "Открыть крупно «" + screen.title + "»");
     setText("screen-title", screen.title);
     setText("screen-text", screen.text || "");
     document.querySelector("#screen-text").hidden = !screen.text;
     setText("screen-source", screen.source);
-    status.textContent = "Экран " + (activeScreen + 1) + " из " + screens.length + ". " + screen.title;
-    for (const [position, button] of menuButtons.entries()) {
-      button.setAttribute("aria-pressed", String(position === activeScreen));
+    document.querySelector("#screen-source").hidden = !screen.source;
+    setText("screen-position", "Кадр " + (activeScreen + 1) + " из " + activeProject.screens.length);
+    for (const [index, thumbnail] of [...imageGrid.querySelectorAll("a")].entries()) {
+      if (index === activeScreen) thumbnail.setAttribute("aria-current", "true");
+      else thumbnail.removeAttribute("aria-current");
     }
-    if (focus && !tabs.hidden) menuButtons[activeScreen].focus({ preventScroll: true });
   }
 
   function showPhoto(position) {
-    const screens = activeProject.screens;
-    viewerPosition = (position + screens.length) % screens.length;
-    const screen = screens[viewerPosition];
+    viewerPosition = circularPosition(position);
+    const screen = activeProject.screens[viewerPosition];
     viewerImage.src = "assets/cases/" + screen.image;
     viewerImage.alt = screen.alt;
-    const label = activeProject.gridGallery ? "Фото" : "Изображение";
-    setText("photo-viewer-position", label + " " + (viewerPosition + 1) + " из " + screens.length);
+    setText("photo-viewer-position", "Кадр " + (viewerPosition + 1) + " из " + activeProject.screens.length);
     setText("photo-viewer-caption", screen.title);
+  }
+
+  function movePhoto(direction) {
+    showPhoto(viewerPosition + direction);
+    history.replaceState({ ...history.state, viewer: viewerPosition }, "");
+  }
+
+  function closeViewer() {
+    if (Number.isInteger(history.state?.viewer)) history.back();
+    else photoViewer.close();
+  }
+
+  function modifiedClick(event) {
+    return event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey;
   }
 
   function bindImageViewer(link, getPosition) {
     if (typeof photoViewer.showModal !== "function") return;
     link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", event => {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (modifiedClick(event)) return;
       event.preventDefault();
+      const position = getPosition();
       viewerTrigger = link;
-      showPhoto(getPosition());
+      history.pushState({ ...history.state, viewer: position, opener: link.id }, "");
+      showPhoto(position);
       photoViewer.showModal();
     });
   }
@@ -177,111 +155,129 @@
       const item = element("li");
       const link = element("a");
       const thumbnail = element("img");
+      link.id = "case-thumb-" + position;
       link.href = "assets/cases/" + screen.image;
-      bindImageViewer(link, () => position);
+      link.title = screen.title;
+      link.setAttribute("aria-label", "Открыть крупно «" + screen.title + "»");
       thumbnail.src = link.href;
-      thumbnail.alt = screen.alt;
+      thumbnail.alt = "";
       thumbnail.loading = "lazy";
       thumbnail.decoding = "async";
-      link.append(thumbnail, element("span", "", screen.title));
+      bindImageViewer(link, () => position);
+      link.append(thumbnail);
       item.append(link);
       return item;
     }));
   }
 
-  function openProject(project) {
-    viewerTrigger = null;
-    if (photoViewer.open) photoViewer.close();
-    if (activeProject?.video) player.pause();
-    activeProject = project;
-    intro.hidden = true;
-    catalog.hidden = true;
-    detail.hidden = false;
-    const construction = project.group === "construction" || project.id === "construction-audit";
-    markNavigation(construction);
-    document.title = project.title + " — Михаил Кривошеин";
-    title.textContent = project.title;
-    const directConstruction = !history.state?.portfolioCase && construction;
-    const returnGroup = directConstruction ? "construction" : activeGroup;
-    back.href = catalogUrl(returnGroup);
-    back.textContent = returnGroup === "all" ? "Вернуться ко всем проектам" : "Вернуться в раздел «" + caseGroups[returnGroup] + "»";
+  function showCase(project) {
+    const from = history.state?.from;
+    const returnGroup = from === "" || Object.hasOwn(caseGroups, from) ? from : project.group;
+    const backName = returnGroup ? "Назад к списку" : "Назад к работам";
+    for (const link of detail.querySelectorAll("[data-back]")) {
+      link.href = catalogUrl(returnGroup);
+      link.lastChild.textContent = " " + backName;
+    }
+    setText("case-category", caseGroups[project.group]);
+    caseTitle.textContent = project.title;
     setText("case-context", project.context);
     facts.hidden = !!project.galleryOnly;
-    galleryTitle.textContent = project.galleryOnly ? "Фотографии" : construction ? "Фото и иллюстрации" : "Экраны проекта";
     setText("case-problem", project.problem || "");
     setText("case-solution", project.solution || "");
     setText("case-outcome-label", project.outcomeLabel || "Что это даёт");
     setText("case-outcome", project.benefit || "");
     impact.hidden = !project.impact;
     setText("impact-text", project.impact || "");
-    constructionProjects.hidden = project.id !== "construction-audit";
     videoSection.hidden = !project.video;
     if (project.video) {
       player.poster = "assets/cases/" + project.screens[0].image;
       player.src = "assets/cases/" + project.video;
     }
-    gallery.hidden = !!project.gridGallery;
-    imageGrid.hidden = !project.gridGallery;
-    if (project.gridGallery) {
-      renderImageGrid(project);
-    } else {
-      imageGrid.replaceChildren();
-      tabs.replaceChildren();
-      menuButtons = project.screens.map((screen, position) => {
-        const button = element("button", "", screen.title);
-        button.type = "button";
-        button.addEventListener("click", () => showScreen(position));
-        tabs.append(button);
-        return button;
-      });
-      tabs.hidden = menuButtons.length < 2;
-      showScreen(0);
-    }
-    window.scrollTo(0, 0);
-    title.focus({ preventScroll: true });
+    const singleFrame = project.screens.length < 2;
+    document.querySelector("#screen-prev").hidden = singleFrame;
+    document.querySelector("#screen-next").hidden = singleFrame;
+    imageGrid.hidden = singleFrame;
+    document.querySelector("#photo-viewer-previous").hidden = singleFrame;
+    document.querySelector("#photo-viewer-next").hidden = singleFrame;
+    renderImageGrid(project);
+    showScreen(0);
   }
 
   function renderRoute() {
-    const route = location.hash.slice(1);
-    const project = projects.get(route);
-    if (project) {
-      if (project !== activeProject) openProject(project);
-      return;
-    }
-    filterProjects(Object.hasOwn(caseGroups, route) ? route : "all");
-    if (activeProject) {
+    const route = routeAt(location.href);
+    const state = history.state || {};
+    if (route !== renderedRoute) {
       viewerTrigger = null;
       if (photoViewer.open) photoViewer.close();
-      const previous = activeProject;
-      if (previous.video) player.pause();
-      activeProject = null;
-      intro.hidden = false;
-      catalog.hidden = false;
-      detail.hidden = true;
-      let link = trigger || cards.get(previous.id)?.querySelector("a");
-      if (link?.closest("[hidden]")) link = null;
-      (link || filters.querySelector("button"))?.focus();
-      trigger = null;
+      if (activeProject?.video) player.pause();
+      activeProject = cases.get(route);
+      renderedRoute = route;
+      home.hidden = !!route;
+      catalog.hidden = !route || !!activeProject;
+      detail.hidden = !activeProject;
+
+      let heading = document.querySelector("#catalog-title");
+      if (activeProject) {
+        showCase(activeProject);
+        heading = caseTitle;
+      } else if (route) {
+        showCategory(route);
+        heading = categoryTitle;
+      }
+      document.title = heading.textContent + " — Михаил Кривошеин";
+      const construction = (activeProject?.group || route) === "construction";
+      (construction ? navPortfolio : navConstruction).removeAttribute("aria-current");
+      (construction ? navConstruction : navPortfolio).setAttribute("aria-current", "page");
+
+      const focus = state.focusId ? document.getElementById(state.focusId) : null;
+      (focus && !focus.closest("[hidden]") ? focus : heading).focus({ preventScroll: true });
+      window.scrollTo(0, state.scrollY || 0);
+    }
+
+    if (activeProject && Number.isInteger(state.viewer) && typeof photoViewer.showModal === "function") {
+      if (!photoViewer.open) {
+        viewerTrigger = document.getElementById(state.opener) || imageLink;
+        showPhoto(state.viewer);
+        photoViewer.showModal();
+      }
+    } else if (photoViewer.open) {
+      photoViewer.close();
     }
   }
 
-  back.addEventListener("click", event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-route], a[data-back], a[data-gallery], a.skip-link");
+    if (!link || modifiedClick(event)) return;
     event.preventDefault();
-    if (history.state?.portfolioCase === activeProject.id) {
-      history.back();
-    } else {
-      history.replaceState(null, "", back.href);
-      renderRoute();
+
+    if (link.matches(".skip-link, [data-gallery]")) {
+      const section = link.hasAttribute("data-gallery") ? gallery : document.querySelector("#main");
+      section.focus({ preventScroll: true });
+      section.scrollIntoView();
+      return;
     }
+
+    const target = routeAt(link.href);
+    if (target === renderedRoute) return;
+    if (link.hasAttribute("data-back")) {
+      if (history.state?.from === target) {
+        history.back();
+        return;
+      }
+      history.replaceState(null, "", link.href);
+    } else {
+      history.replaceState({ ...history.state, scrollY: window.scrollY, focusId: link.id }, "");
+      history.pushState({ from: renderedRoute }, "", link.href);
+    }
+    renderRoute();
   });
 
-  gallery.addEventListener("keydown", event => {
-    if (!activeProject || activeProject.screens.length < 2) return;
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    showScreen(activeScreen + (event.key === "ArrowRight" ? 1 : -1), !!event.target.closest("#screen-menu"));
-  });
+  function keyboardDirection(event) {
+    if (event.key === "ArrowLeft") return -1;
+    if (event.key === "ArrowRight") return 1;
+    return 0;
+  }
+
   function onHorizontalSwipe(target, move) {
     let start;
     target.addEventListener("touchstart", event => {
@@ -298,26 +294,42 @@
     }, { passive: true });
   }
 
+  document.querySelector("#screen-prev").addEventListener("click", () => showScreen(activeScreen - 1));
+  document.querySelector("#screen-next").addEventListener("click", () => showScreen(activeScreen + 1));
+  gallery.addEventListener("keydown", event => {
+    const direction = keyboardDirection(event);
+    if (!direction || activeProject.screens.length < 2) return;
+    event.preventDefault();
+    showScreen(activeScreen + direction);
+  });
+
   bindImageViewer(imageLink, () => activeScreen);
   onHorizontalSwipe(image, direction => {
     if (activeProject?.screens.length > 1) showScreen(activeScreen + direction);
   });
   onHorizontalSwipe(viewerImage, direction => {
-    if (photoViewer.open) showPhoto(viewerPosition + direction);
+    if (photoViewer.open && activeProject.screens.length > 1) movePhoto(direction);
   });
-  document.querySelector("#photo-viewer-close").addEventListener("click", () => photoViewer.close());
-  document.querySelector("#photo-viewer-previous").addEventListener("click", () => showPhoto(viewerPosition - 1));
-  document.querySelector("#photo-viewer-next").addEventListener("click", () => showPhoto(viewerPosition + 1));
+  closeButton.addEventListener("click", closeViewer);
+  document.querySelector("#photo-viewer-previous").addEventListener("click", () => movePhoto(-1));
+  document.querySelector("#photo-viewer-next").addEventListener("click", () => movePhoto(1));
   photoViewer.addEventListener("keydown", event => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const direction = keyboardDirection(event);
+    if (!direction || activeProject.screens.length < 2) return;
     event.preventDefault();
-    showPhoto(viewerPosition + (event.key === "ArrowRight" ? 1 : -1));
+    movePhoto(direction);
+  });
+  photoViewer.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeViewer();
   });
   photoViewer.addEventListener("close", () => {
+    if (photoViewer.open) return;
     const link = viewerTrigger;
     viewerTrigger = null;
     if (link?.isConnected && !link.closest("[hidden]")) link.focus({ preventScroll: true });
   });
+
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("popstate", renderRoute);
 
