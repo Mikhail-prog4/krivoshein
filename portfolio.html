@@ -14,10 +14,10 @@
   <meta property="og:image:alt" content="Михаил Кривошеин за рабочим столом">
   <title>Проекты — Михаил Кривошеин</title>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="site.css?v=cases-17">
+  <link rel="stylesheet" href="site.css?v=cases-18">
   <script src="site.js" defer></script>
   <script src="case-studies.js?v=cases-17" defer></script>
-  <script src="portfolio.js?v=cases-17" defer></script>
+  <script src="portfolio.js?v=cases-18" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержанию</a>
@@ -33,6 +33,9 @@
   </div>
   <main class="section shell portfolio-main" id="main" tabindex="-1">
     <section class="catalog-home" id="catalog-home" aria-labelledby="catalog-title">
+      <nav class="section-toolbar" aria-label="Навигация по работам">
+        <a class="return-link" id="works-back" href="index.html" data-back><span class="arrow arrow-back" aria-hidden="true"></span> На главную</a>
+      </nav>
       <h1 class="portfolio-title" id="catalog-title" tabindex="-1">Работы</h1>
       <a class="featured-entry" href="#manufacturing-erp" id="featured-erp" data-route>
         <div class="featured-entry-media"><img src="assets/cases/erp-workshop-dashboard.jpg" alt="" width="1230" height="866"></div>
@@ -55,7 +58,9 @@
       <noscript><p>Для просмотра проектов включите JavaScript. <a href="index.html">Вернуться на главную</a></p></noscript>
     </section>
     <section class="case-catalog" id="case-catalog" aria-labelledby="category-title" hidden>
-      <a class="return-link" href="portfolio.html" data-back><span class="arrow arrow-back" aria-hidden="true"></span> Все направления</a>
+      <nav class="section-toolbar" aria-label="Навигация по разделу">
+        <a class="return-link" id="category-back" href="portfolio.html" data-back><span class="arrow arrow-back" aria-hidden="true"></span> Все направления</a>
+      </nav>
       <h1 class="portfolio-title" id="category-title" tabindex="-1"></h1>
       <div class="case-index" id="case-index"></div>
       <nav class="construction-links" id="construction-overview" aria-label="Материалы об аудите строительства" hidden>

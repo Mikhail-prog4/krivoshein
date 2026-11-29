@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: .45rem; color: var(--link); font-size: .9rem; font-weight: 690; text-decoration: none;
 }
 .return-link:hover { background: var(--wash); border-color: var(--link); }
-.case-toolbar {
+.case-toolbar, .section-toolbar {
   position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .65rem 1rem;
   padding: .55rem 0; border-bottom: 1px solid var(--line); background: var(--paper);
 }

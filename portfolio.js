@@ -3,6 +3,7 @@
   const catalog = document.querySelector("#case-catalog");
   const detail = document.querySelector("#case-detail");
   const index = document.querySelector("#case-index");
+  const categoryBack = document.querySelector("#category-back");
   const categoryTitle = document.querySelector("#category-title");
   const caseTitle = document.querySelector("#case-title");
   const navPortfolio = document.querySelector("#nav-portfolio");
@@ -45,8 +46,26 @@
     return cases.has(hash) || Object.hasOwn(caseGroups, hash) ? hash : "";
   }
 
-  function catalogUrl(group) {
-    return location.pathname + location.search + (group ? "#" + group : "");
+  function portfolioUrl(route) {
+    return location.pathname + location.search + (route ? "#" + route : "");
+  }
+
+  function rememberHomeEntry() {
+    const url = new URL(location.href);
+    const entry = url.searchParams.get("from");
+    if (entry !== "home" && entry !== "services") return;
+
+    const referrer = document.referrer ? new URL(document.referrer) : null;
+    const returnViaHistory = history.length > 1 && referrer?.origin === url.origin &&
+      (referrer.pathname === "/" || referrer.pathname === "/index.html");
+    const homeReturn = entry === "services" ? "index.html#services" : "index.html";
+    url.searchParams.delete("from");
+    history.replaceState({ ...history.state, homeReturn, returnViaHistory }, "", url);
+  }
+
+  function setBackLink(link, href, label) {
+    link.href = href;
+    link.lastChild.textContent = " " + label;
   }
 
   function renderCatalog() {
@@ -84,6 +103,16 @@
 
   function showCategory(group) {
     categoryTitle.textContent = caseGroups[group];
+    const { homeReturn, from } = history.state || {};
+    if (homeReturn) {
+      setBackLink(categoryBack, homeReturn, "Назад на главную");
+    } else if (cases.has(from)) {
+      setBackLink(categoryBack, portfolioUrl(from), "Назад к кейсу");
+    } else if (Object.hasOwn(caseGroups, from)) {
+      setBackLink(categoryBack, portfolioUrl(from), "Назад к разделу");
+    } else {
+      setBackLink(categoryBack, portfolioUrl(""), "Все направления");
+    }
     for (const [id, card] of cards) card.hidden = cases.get(id).group !== group;
     constructionOverview.hidden = group !== "construction";
   }
@@ -171,12 +200,11 @@
   }
 
   function showCase(project) {
-    const from = history.state?.from;
+    const { homeReturn, from, screen } = history.state || {};
     const returnGroup = from === "" || Object.hasOwn(caseGroups, from) ? from : project.group;
-    const backName = returnGroup ? "Назад к списку" : "Назад к работам";
+    const backName = homeReturn ? "Назад на главную" : returnGroup ? "Назад к списку" : "Назад к работам";
     for (const link of detail.querySelectorAll("[data-back]")) {
-      link.href = catalogUrl(returnGroup);
-      link.lastChild.textContent = " " + backName;
+      setBackLink(link, homeReturn || portfolioUrl(returnGroup), backName);
     }
     setText("case-category", caseGroups[project.group]);
     caseTitle.textContent = project.title;
@@ -200,7 +228,7 @@
     document.querySelector("#photo-viewer-previous").hidden = singleFrame;
     document.querySelector("#photo-viewer-next").hidden = singleFrame;
     renderImageGrid(project);
-    showScreen(0);
+    showScreen(screen ?? 0);
   }
 
   function renderRoute() {
@@ -248,25 +276,39 @@
   document.addEventListener("click", event => {
     const link = event.target.closest("a[data-route], a[data-back], a[data-gallery], a.skip-link");
     if (!link || modifiedClick(event)) return;
-    event.preventDefault();
 
     if (link.matches(".skip-link, [data-gallery]")) {
+      event.preventDefault();
       const section = link.hasAttribute("data-gallery") ? gallery : document.querySelector("#main");
       section.focus({ preventScroll: true });
       section.scrollIntoView();
       return;
     }
 
+    const isBack = link.hasAttribute("data-back");
+    if (isBack && history.state?.returnViaHistory) {
+      event.preventDefault();
+      history.back();
+      return;
+    }
+    if (new URL(link.href).pathname !== location.pathname) return;
+    event.preventDefault();
+
     const target = routeAt(link.href);
     if (target === renderedRoute) return;
-    if (link.hasAttribute("data-back")) {
+    if (isBack) {
       if (history.state?.from === target) {
         history.back();
         return;
       }
       history.replaceState(null, "", link.href);
     } else {
-      history.replaceState({ ...history.state, scrollY: window.scrollY, focusId: link.id }, "");
+      history.replaceState({
+        ...history.state,
+        scrollY: window.scrollY,
+        focusId: link.id,
+        screen: activeProject ? activeScreen : undefined,
+      }, "");
       history.pushState({ from: renderedRoute }, "", link.href);
     }
     renderRoute();
@@ -333,6 +375,7 @@
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("popstate", renderRoute);
 
+  rememberHomeEntry();
   renderCatalog();
   renderRoute();
 })();
